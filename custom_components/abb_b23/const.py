@@ -21,3 +21,6 @@ DEFAULT_UNIT_ID = 1
 SCAN_INTERVAL_SECONDS = 10
 # A serial proxy adds a WiFi round trip; give the meter room to answer.
 REQUEST_TIMEOUT_SECONDS = 2.0
+# The link drops a frame now and then. Keep showing the last good values
+# until this many polls in a row have failed (~30 s), then go unavailable.
+MAX_CONSECUTIVE_FAILURES = 3

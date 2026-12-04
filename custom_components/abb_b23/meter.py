@@ -4,13 +4,18 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+import logging
 from typing import Any
 
 from modbus_connection import (
+    ClientClosedError,
+    ModbusConnectionError,
     ModbusError,
     ModbusExceptionError,
+    ModbusProtocolError,
     ModbusSerialParams,
     ModbusTcpParams,
+    ModbusTimeoutError,
     ModbusUnit,
 )
 
@@ -27,6 +32,7 @@ from .const import (
 )
 from .registers import (
     BLOCKS,
+    Block,
     FIRMWARE_ADDRESS,
     FIRMWARE_WORDS,
     SERIAL_NUMBER,
@@ -37,6 +43,14 @@ from .registers import (
     decode_block,
     decode_raw,
 )
+
+_LOGGER = logging.getLogger(__name__)
+
+# Lost or garbled frames on the link: worth one more try. ModbusTimeoutError
+# ("Response timeout after ...") is a ModbusError but not a subclass of these,
+# so it is listed on its own. An exception *response* (ModbusExceptionError)
+# means the meter answered, so it is never retried.
+RETRYABLE_ERRORS = (ModbusTimeoutError, ModbusConnectionError, ModbusProtocolError)
 
 
 def create_modbus_params(
@@ -107,9 +121,7 @@ class AbbMeter:
         values: dict[str, float | None] = {}
         for block in BLOCKS:
             try:
-                words = await self.unit.read_holding_registers(
-                    block.address, block.count
-                )
+                words = await self._async_read_block(block)
             except ModbusExceptionError:
                 if not block.optional:
                     raise
@@ -118,3 +130,13 @@ class AbbMeter:
             else:
                 values.update(decode_block(block, words))
         return values
+
+    async def _async_read_block(self, block: Block) -> list[int]:
+        """Read one block, trying once more if the request got lost."""
+        try:
+            return await self.unit.read_holding_registers(block.address, block.count)
+        except ClientClosedError:
+            raise  # Shut down on purpose; another try cannot help.
+        except RETRYABLE_ERRORS as err:
+            _LOGGER.debug("Retrying block 0x%04X after: %s", block.address, err)
+        return await self.unit.read_holding_registers(block.address, block.count)

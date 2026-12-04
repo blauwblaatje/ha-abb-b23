@@ -1,7 +1,7 @@
 # ABB B21/B23/B24 energy meter for Home Assistant
 
 Reads ABB B21, B23 and B24 kWh meters over Modbus RTU, using Home Assistant's
-shared Modbus connections (HA 2026.11+). One config entry per meter; meters on
+shared Modbus connections (HA 2026.12+). One config entry per meter; meters on
 the same RS-485 bus share one connection automatically.
 
 The bus can be reached through:
@@ -44,3 +44,11 @@ Diagnostics:
 - **Meter problem**: on while the meter has any error or alarm flag set. The
   manual does not document what each bit means, so the raw error, warning,
   alarm and information flag words are shown as attributes.
+
+## Polling and dropped frames
+
+The meter is polled every 10 seconds. A request that gets no answer (e.g. a
+frame lost over WiFi to a serial proxy) is retried once. If a poll still
+fails, the sensors keep their last values; only after 3 failed polls in a row
+(~30 s) do they become unavailable. Cached values are shown again unchanged,
+so energy totals never go backwards.
