@@ -1,6 +1,7 @@
 {
   "domain": "abb_b23",
   "name": "ABB B21/B23/B24 energy meter",
+  "categories": ["energy.meters_monitoring"],
   "codeowners": ["@blauwblaatje"],
   "config_flow": true,
   "connectivity": ["modbus"],
@@ -11,5 +12,5 @@
   "issue_tracker": "https://github.com/blauwblaatje/ha-abb-b23/issues",
   "loggers": ["modbus_connection", "tmodbus"],
   "requirements": [],
-  "version": "0.3.2"
+  "version": "0.3.3"
 }
