@@ -4,6 +4,9 @@ Reads ABB B21, B23 and B24 kWh meters over Modbus RTU, using Home Assistant's
 shared Modbus connections (HA 2026.12+). One config entry per meter; meters on
 the same RS-485 bus share one connection automatically.
 
+This is an unofficial integration, not affiliated with or endorsed by ABB.
+The ABB logo is a trademark of ABB.
+
 The bus can be reached through:
 
 - an **ESPHome serial proxy** (e.g. a LilyGO T-CAN485 with a `serial_proxy:`
