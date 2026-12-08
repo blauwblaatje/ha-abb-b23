@@ -65,7 +65,7 @@ def create_modbus_params(
         return ModbusSerialParams(
             device=data[CONF_DEVICE],
             baudrate=int(data[CONF_BAUDRATE]),
-            parity=data.get(CONF_PARITY, DEFAULT_PARITY),
+            parity=str(data.get(CONF_PARITY, DEFAULT_PARITY)).upper(),
             stopbits=int(data.get(CONF_STOPBITS, DEFAULT_STOPBITS)),
         )
     return ModbusTcpParams(host=data[CONF_HOST], port=int(data[CONF_PORT]))

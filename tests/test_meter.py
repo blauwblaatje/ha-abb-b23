@@ -10,7 +10,7 @@ from modbus_connection import (
 )
 import pytest
 
-from custom_components.abb_b23.meter import AbbMeter
+from custom_components.abb_b23.meter import AbbMeter, create_modbus_params
 from custom_components.abb_b23.registers import (
     BLOCKS,
     ENERGY,
@@ -108,3 +108,18 @@ async def test_exception_response_on_required_block_not_retried() -> None:
         await AbbMeter(unit).async_read()
 
     assert _reads_of(unit, ENERGY.address) == 1
+
+
+@pytest.mark.parametrize(("stored", "expected"), [("E", "E"), ("e", "E"), ("n", "N")])
+def test_parity_any_case(stored: str, expected: str) -> None:
+    """Entries store parity upper case (before 0.3.2) or lower case (since)."""
+    params = create_modbus_params(
+        {
+            "type": "serial",
+            "device": "/dev/ttyUSB0",
+            "baudrate": 19200,
+            "parity": stored,
+            "stopbits": 1,
+        }
+    )
+    assert params.parity == expected

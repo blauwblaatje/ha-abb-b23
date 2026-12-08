@@ -66,11 +66,14 @@ def _serial_schema(defaults: Mapping[str, Any]) -> probatio.Schema:
             probatio.Required(
                 CONF_BAUDRATE, default=defaults.get(CONF_BAUDRATE, DEFAULT_BAUDRATE)
             ): _int_box(1200, 115200),
+            # Translation keys must be lowercase; entries made before 0.3.2
+            # store "N"/"E"/"O", which create_modbus_params also accepts.
             probatio.Required(
-                CONF_PARITY, default=defaults.get(CONF_PARITY, DEFAULT_PARITY)
+                CONF_PARITY,
+                default=str(defaults.get(CONF_PARITY, DEFAULT_PARITY)).lower(),
             ): SelectSelector(
                 SelectSelectorConfig(
-                    options=["N", "E", "O"],
+                    options=["n", "e", "o"],
                     mode=SelectSelectorMode.DROPDOWN,
                     translation_key=CONF_PARITY,
                 )
